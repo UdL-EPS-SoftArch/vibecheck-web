@@ -23,6 +23,14 @@ Scope: accounts and profile in the web frontend (registration, login and logout,
 - The 403 for a suspended account is not covered by real e2e: the local seed has no admin to suspend a user. The suspended scenario simulates the response instead.
 - The deployment notes (B7) refer to an API branch, `alessio-deploy-config`, that was not pushed. The `flyio` profile changes it describes are therefore not in `main` through that branch.
 - Changing the password replaces the session cookie with the new credentials. This works, but it means the password is kept in a client-readable cookie for the session, which the team should review.
+- The deployed API is not working. The Fly.io app is configured to stop its machine when idle (`auto_stop_machines = true`, `min_machines_running = 0`). When it starts again, boot takes several minutes (about 220 seconds was measured), and the live site returns 502 or 503 until the API is ready. The B7 deployment issue (#48) stays open for this reason.
+
+## Issue tracking
+- Issues #42 to #49 (B1 to B8) were created after the work was delivered and are marked "Recorded after delivery". Each one names the commit that contains the work.
+
+## Author's opinion
+- Went well (author's words): [to be written by Alessio]
+- Went badly (author's words): [to be written by Alessio]
 
 ## Verification
 - Web CI on `main` runs the build and the e2e suite (Playwright and Cucumber) before the Vercel deploy.
