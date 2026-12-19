@@ -112,7 +112,7 @@ AI tools were used as coding assistants; each part's notes say how and how the w
 | Part | Tools | Details |
 |---|---|---|
 | A: discovery, search, maps, My Events | GitHub Copilot, OpenAI Codex | [Part A retrospective](docs/part-a-retrospective.md) |
-| B: accounts, profile, CI, deployment | See the notes | [Part B AI notes](part-b-ai-notes.md) |
+| B: accounts, profile, CI, deployment | Claude Code | [Part B AI notes](part-b-ai-notes.md) |
 | C: event actions, comments, admin, redesign | Claude Code | [Part C retrospective](docs/part-c-retrospective.md) |
 
 GitHub Copilot (Copilot SDK in VS Code) was used to inspect repository conventions, assist with the Part A event list and detail pages, search and category filtering, the homepage entry point, E2E scenarios, and setup documentation. It also helped run and diagnose lint, TypeScript, and E2E checks. The student is responsible for reviewing the changes and confirming their correctness before submission. The team, not the AI, will decide what to do with backend PR #11.
