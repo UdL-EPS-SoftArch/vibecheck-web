@@ -47,6 +47,18 @@ at 390 × 844. The map pin was visible and the pages fit the viewport.
 The signed-in navigation hid Profile until scrolled horizontally. For visitors,
 the header and filters pushed the first event card below the initial viewport.
 
+## Community map and integration follow-up
+
+[Web #51](https://github.com/UdL-EPS-SoftArch/vibecheck-web/pull/51) introduced the community map and origin fields. Three scenarios failed when the web workflow ran against the API default branch before [API #25](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/25) landed. Local checks had used a different backend revision. For future changes spanning both repositories, merge the compatible API first and run the web checks against that revision before merging the client.
+
+[Web #52](https://github.com/UdL-EPS-SoftArch/vibecheck-web/pull/52) changed home navigation to wait for DOM readiness and checked that a single accessible city selector and the Sarajevo option were present. The local suite passed all 75 scenarios and 490 steps. The [merged web workflow](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions/runs/50549547549) passed. This checks integration with the API built in CI. Hosted API availability requires a separate check.
+
+### Local review on 20 December 2026
+
+Chromium used touch emulation at 390 × 844 and 320 × 844. The document fit the viewport on Home, registration, login, events, event details, new and edit forms, My Events, profile, user detail, users and admin. The review included creating an event and opening its edit form. The width check does not establish that every control is discoverable or that a physical phone behaves identically.
+
+The fresh local H2 database had ten distinct sample events after restart. A second restart preserved the new event and test account, with eleven events in total.
+
 ## Next steps
 
 - After the production database rollout, verify with two accounts that a

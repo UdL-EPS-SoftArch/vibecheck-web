@@ -6,6 +6,8 @@ Next.js (App Router) frontend for VibeCheck, an event discovery app for internat
 [![CI/CD](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions)
 [![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/vibecheck-web/reports/results.html)
 
+See the [Sprint 2 verification report](docs/sprint-2-review.md) for the tested revisions, results, regression checks and remaining limitations.
+
 ## Vision
 
 **For** Erasmus and international students in Lleida
@@ -18,8 +20,10 @@ Next.js (App Router) frontend for VibeCheck, an event discovery app for internat
 
 ### Prerequisites
 
-- Node.js 20.9 or newer and npm
+- Node.js 20.9 or newer and npm (CI uses Node.js 24)
 - Java 21 and Maven (for the backend)
+
+Use separate checkouts of [vibecheck-api](https://github.com/UdL-EPS-SoftArch/vibecheck-api) and this repository. For the community map, use a backend that includes [API #25](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/25). Local review needs no hosting account.
 
 ### Start the backend
 
@@ -38,14 +42,14 @@ By default, the backend uses a file-backed H2 database at `data/vibecheck.mv.db`
 In the `vibecheck-web` repository:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-On Windows, if the npm dev script fails, start Next.js directly:
+On Windows, the dev script uses POSIX syntax. Install dependencies with `npm.cmd ci` and start Next.js directly from PowerShell.
 
 ```powershell
-npx next dev
+npx.cmd next dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). If the backend is hosted at another URL, configure `API_BASE_URL` or `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
@@ -56,7 +60,18 @@ Browse ten events per page at `/events`. Previous and Next preserve the search a
 
 Sign in and open **My Events** at `/events/mine` to see **Joined** and **Created**. Joined uses the authenticated participant finder from [API PR #21](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/21). The frontend shows ten matches per page, newest IDs first.
 
+## Review the community map
+
+1. As a guest, open Home. The map shows Lleida without student locations.
+2. Register with a country and home city. Try Bosnia & Herzegovina and Sarajevo. Sharing is off by default. Existing accounts can add these fields in Profile.
+3. Enable sharing in Profile, save, then reopen Home. Select Sarajevo, pause the animation and reset the view. Pins group students by city. An unmatched city may have no pin.
+4. Turn sharing off, save and reload Home. The account leaves the directory and keeps its saved origin. A city can remain visible if other students share it.
+
+This map uses student-provided home cities. Event directions use the meeting address entered by the organizer.
+
 ## Running E2E BDD Tests
+
+Use an isolated local checkout. Tests create and modify data. For the full suite, set the same temporary `ADMIN_PASSWORD` (at least eight characters) in the API and test terminals before starting the API and tests. Use a fresh local database because restarting does not change an existing admin password. Without this variable, the test hook skips `@admin` scenarios. Never use hosted credentials for local tests.
 
 With both the backend (`http://127.0.0.1:8080`) and frontend (`http://localhost:3000`) running:
 
@@ -66,6 +81,8 @@ npm run test:e2e
 npm run test:e2e:ci
 # run only the Part A event scenarios:
 npm run test:e2e:ci -- --tags @part-a
+# check guest and mobile community map behaviour
+npm run test:e2e:ci -- --tags @community-map
 ```
 
 Run the E2E tests with both services running. The backend creates its sample events automatically on first local startup. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
@@ -111,7 +128,7 @@ AI tools were used as coding assistants; each part's notes say how and how the w
 
 | Part | Tools | Details |
 |---|---|---|
-| A: discovery, search, maps, My Events | GitHub Copilot, OpenAI Codex | [Part A retrospective](docs/part-a-retrospective.md) |
+| A: discovery, search, event and community maps, My Events | GitHub Copilot, OpenAI Codex | [Part A retrospective](docs/part-a-retrospective.md) |
 | B: accounts, profile, CI, deployment | Claude Code | [Part B AI notes](part-b-ai-notes.md) |
 | C: event actions, comments, admin, redesign | Claude Code | [Part C retrospective](docs/part-c-retrospective.md) |
 
