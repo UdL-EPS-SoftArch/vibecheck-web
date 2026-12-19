@@ -24,12 +24,14 @@ Then('only Lleida is available on the community map', async function () {
   const map = this.page.getByRole('group', { name: 'Community world map' });
   await expect(map.getByRole('button')).toHaveCount(1);
   await expect(map.getByRole('button', { name: 'Focus on Lleida, Spain' })).toBeVisible();
-  await expect(this.page.getByLabel('Focus on a city').locator('option')).toHaveCount(2);
+  await expect(this.page.getByRole('combobox', { name: 'Focus on a city' }).locator('option')).toHaveCount(2);
 });
 
 When('I explore Sarajevo on the community map at phone width', async function () {
   await this.page.setViewportSize({ width: 390, height: 844 });
-  const cities = this.page.getByLabel('Focus on a city');
+  const cities = this.page.getByRole('combobox', { name: 'Focus on a city' });
+  await expect(cities).toHaveCount(1);
+  await expect(cities.locator('option[value="3191281"]')).toHaveCount(1);
   await cities.selectOption('3191281');
   await expect(this.page.getByRole('button', { name: 'Zoom out', exact: true })).toBeEnabled();
   await expect(this.page.getByRole('button', { name: /^Focus on Sarajevo,/ })).toHaveCount(1);
@@ -41,6 +43,6 @@ Then('I can pause the map and reset the world view', async function () {
   await this.page.getByRole('button', { name: 'Pause map animation' }).click();
   await expect(this.page.getByRole('button', { name: 'Play map animation' })).toBeVisible();
   await this.page.getByRole('button', { name: 'Reset world view' }).click();
-  await expect(this.page.getByLabel('Focus on a city')).toHaveValue('');
+  await expect(this.page.getByRole('combobox', { name: 'Focus on a city' })).toHaveValue('');
   await expect(this.page.getByRole('button', { name: 'Zoom out', exact: true })).toBeDisabled();
 });

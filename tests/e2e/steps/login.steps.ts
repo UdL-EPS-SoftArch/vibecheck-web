@@ -2,7 +2,7 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 
 Given('I open the main page', async function () {
-  await this.page.goto('http://localhost:3000');
+  await this.page.goto('http://localhost:3000', { waitUntil: 'domcontentloaded' });
 });
 
 When(/^I click the button "([^"]*)"$/, async function (buttonText: string) {
