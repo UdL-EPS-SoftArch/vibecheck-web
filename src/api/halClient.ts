@@ -59,10 +59,11 @@ async function readErrorDetail(res: Response): Promise<string | undefined> {
     }
 }
 
-export async function getHal(path: string, authProvider: { getAuth: () => Promise<string | null> }) {
+export async function getHal(path: string, authProvider: { getAuth: () => Promise<string | null> }, signal?: AbortSignal) {
     const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
     const authorization = await authProvider.getAuth();
     const request = (credentials: string | null) => fetch(url, {
+        signal,
         headers: {
             "Accept": "application/hal+json",
             ...(credentials ? { Authorization: credentials } : {}), },

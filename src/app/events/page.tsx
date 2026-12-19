@@ -77,13 +77,9 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
         if (isHalError(error, 403)) {
             errorMessage = "You do not have permission to view event data.";
         } else if (error instanceof HalError) {
-            errorMessage = error.detail
-                ? `Could not load event data (HTTP ${error.status}): ${error.detail}`
-                : `Could not load event data (HTTP ${error.status}).`;
-        } else if (error instanceof Error) {
-            errorMessage = `Could not load event data: ${error.message}`;
+            errorMessage = `Could not load event data (HTTP ${error.status}). Please try again later.`;
         } else {
-            errorMessage = "An unexpected error occurred while loading event data.";
+            errorMessage = "Events are temporarily unavailable. Refresh the page to try again.";
         }
     }
 
