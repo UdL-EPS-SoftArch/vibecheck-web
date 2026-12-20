@@ -1,5 +1,7 @@
 # VibeCheck Web
 
+**Live demo** · [Explore events on Vercel](https://vibecheck-web-omega.vercel.app/events) · [Render API](https://vibecheck-api-n4ya.onrender.com/) · [Events JSON](https://vibecheck-api-n4ya.onrender.com/events)
+
 Next.js (App Router) frontend for VibeCheck, an event discovery app for international students. It consumes the [`vibecheck-api`](https://github.com/UdL-EPS-SoftArch/vibecheck-api) Spring Data REST backend using HAL+JSON and includes Cucumber + Playwright E2E tests.
 
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-web?logo=github)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/issues)
@@ -107,18 +109,15 @@ The [Sprint 2 report](docs/sprint-2-review.md) records 75 scenarios at the revie
 The [hosted frontend](https://vibecheck-web-omega.vercel.app/) needs a reachable API for event listings and account actions. If the hosted API is unavailable, follow [Getting Started](#getting-started) to run both services locally.
 
 - **Web (Vercel):** the `deploy-vercel` job in `.github/workflows/ci-cd.yml` deploys `main` after the build and E2E jobs pass.
-- **API:** See the [backend deployment instructions](https://github.com/UdL-EPS-SoftArch/vibecheck-api#flyio-and-neon-postgresql) for the Fly.io and PostgreSQL profiles, required secrets and database verification.
+- **API (Render):** Follow the [Render deployment instructions](https://github.com/UdL-EPS-SoftArch/vibecheck-api#deploy-on-render) for the PostgreSQL connection and server settings.
 
 Configuration:
 
 | Where | Name | Purpose |
 |---|---|---|
-| Vercel project (build time) | `NEXT_PUBLIC_API_BASE_URL` | Public URL of the API. The browser reads it, so it must be set before the build. |
+| Vercel project (build time) | `NEXT_PUBLIC_API_BASE_URL` | Set to `https://vibecheck-api-n4ya.onrender.com` before building. Redeploy after changing it. |
 | GitHub secrets | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Used by the deploy job. |
-| Fly.io secrets | `DEFAULT_PASSWORD` | Password of the seeded `demo` user. Required by the `flyio` profile. |
-| Fly.io env | `ALLOWED_ORIGINS` | Comma-separated origins allowed by CORS (the Vercel URLs of the web). |
-
-The Fly.io API address is [vibecheck-api-udl.fly.dev](https://vibecheck-api-udl.fly.dev). Check the configured API host when reviewing a deployment.
+| Render environment | `ALLOWED_ORIGINS` | Include `https://vibecheck-web-omega.vercel.app` so browser requests from the live site are allowed. |
 
 ## AI-Assisted Spec-Driven Development (SDD)
 
