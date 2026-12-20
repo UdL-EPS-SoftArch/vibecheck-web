@@ -1,6 +1,13 @@
 import halfred, {Resource} from "halfred";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.API_BASE_URL || "http://127.0.0.1:8080";
+/** Trims whitespace and removes trailing slashes, so "https://host/" and "https://host" build the same URLs. */
+export function normalizeBaseUrl(value: string): string {
+    return value.trim().replace(/\/+$/, "");
+}
+
+const API_BASE_URL = normalizeBaseUrl(
+    process.env.NEXT_PUBLIC_API_BASE_URL || process.env.API_BASE_URL || "http://127.0.0.1:8080",
+);
 
 export function mergeHal<T>(obj: Resource): (T & Resource) {
     return Object.assign(obj, halfred.parse(obj)) as T & Resource;
