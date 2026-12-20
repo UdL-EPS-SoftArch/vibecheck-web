@@ -60,8 +60,8 @@ export class EventActionService {
     constructor(private authProvider: AuthProvider) {
     }
 
-    async getSubcategories(): Promise<Subcategory[]> {
-        const resource = await getHal("/subcategories?size=200", this.authProvider);
+    async getSubcategories(signal?: AbortSignal): Promise<Subcategory[]> {
+        const resource = await getHal("/subcategories?size=200", this.authProvider, signal);
         return mergeHalArray<Subcategory>(resource.embeddedArray("subcategories") || []);
     }
 

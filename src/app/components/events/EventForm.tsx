@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,17 +48,35 @@ export function errorMessageFor(error: unknown): string {
 }
 
 export default function EventForm({ defaultValues, submitLabel, submittingLabel, onSubmit }: Props) {
-    const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } =
+    const { register, handleSubmit, setValue, formState: { errors } } =
         useForm<EventFormValues>({ defaultValues });
     const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
-    const [loadError, setLoadError] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const submitting = useRef(false);
+    const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
 
     useEffect(() => {
-        new EventActionService(clientAuthProvider()).getSubcategories()
-            .then(setSubcategories)
-            .catch(() => setLoadError(true));
-    }, []);
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 15000);
+        let active = true;
+        new EventActionService(clientAuthProvider()).getSubcategories(controller.signal)
+            .then(options => {
+                if (!active) return;
+                if (options.length) setSubcategories(options);
+                else setLoadError("No subcategories are available yet.");
+            })
+            .catch(() => {
+                if (active) setLoadError("Could not load subcategories.");
+            })
+            .finally(() => window.clearTimeout(timeout));
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+    }, [attempt]);
 
     // The select cannot hold a value until its options exist, so re-apply the pre-filled one once they load.
     useEffect(() => {
@@ -68,16 +86,22 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
     }, [subcategories, defaultValues?.subcategory, setValue]);
 
     async function submit(values: EventFormValues) {
+        if (submitting.current || !subcategories.length) return;
+        submitting.current = true;
+        setSaving(true);
         setFormError(null);
         try {
+            // Both callers navigate after saving. Keep the form locked until navigation finishes.
             await onSubmit(values);
         } catch (e) {
+            submitting.current = false;
+            setSaving(false);
             setFormError(errorMessageFor(e));
         }
     }
 
     return (
-        <form onSubmit={handleSubmit(submit)} className="grid w-full gap-5" noValidate>
+        <form onSubmit={event => handleSubmit(submit)(event)} className="grid w-full gap-5" noValidate>
             {formError && <ErrorNote>{formError}</ErrorNote>}
 
             <div>
@@ -122,7 +146,11 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
                            aria-describedby="maxParticipants-error"
                            {...register("maxParticipants", {
                                required: "Max participants is required",
-                               validate: v => (Number.isInteger(Number(v)) && Number(v) >= 1) || "Must be a whole number of at least 1",
+                               validate: v => {
+                                   const count = Number(v);
+                                   if (!Number.isInteger(count) || count < 1) return "Must be a whole number of at least 1";
+                                   return count <= 2147483647 || "Max participants cannot exceed 2147483647";
+                               },
                            })} />
                     <FieldError id="maxParticipants-error" message={errors.maxParticipants?.message} />
                 </div>
@@ -132,7 +160,12 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
                            aria-describedby="estimatedCost-error"
                            {...register("estimatedCost", {
                                required: "Estimated cost is required (0 if free)",
-                               validate: v => Number(v) >= 0 || "Cost cannot be negative",
+                               validate: v => {
+                                   const cost = Number(v);
+                                   if (cost < 0) return "Cost cannot be negative";
+                                   return (Number.isFinite(cost) && Number(cost.toFixed(2)) === cost) ||
+                                       "Use at most two decimal places";
+                               },
                            })} />
                     <FieldError id="estimatedCost-error" message={errors.estimatedCost?.message} />
                 </div>
@@ -145,12 +178,20 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
                     <option value="">Select a subcategory…</option>
                     {subcategories.map(s => <option key={s.uri} value={s.uri}>{s.name}</option>)}
                 </select>
-                {loadError && <p role="alert" className="mt-1 text-sm font-semibold text-destructive">Could not load subcategories.</p>}
+                {loadError ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <p role="alert" className="text-sm font-semibold text-destructive">{loadError}</p>
+                        <Button type="button" variant="outline" onClick={() => {
+                            setLoadError(null);
+                            setAttempt(value => value + 1);
+                        }}>Retry loading subcategories</Button>
+                    </div>
+                ) : !subcategories.length && <p role="status">Loading subcategories…</p>}
                 <FieldError id="subcategory-error" message={errors.subcategory?.message} />
             </div>
 
-            <Button type="submit" size="lg" className="mt-2" disabled={isSubmitting || subcategories.length === 0}>
-                {isSubmitting ? submittingLabel : submitLabel}
+            <Button type="submit" size="lg" className="mt-2" disabled={saving || subcategories.length === 0}>
+                {saving ? submittingLabel : submitLabel}
             </Button>
         </form>
     );

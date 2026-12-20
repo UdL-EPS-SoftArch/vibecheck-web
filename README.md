@@ -10,11 +10,7 @@ See the [Sprint 2 verification report](docs/sprint-2-review.md) for the tested r
 
 ## Vision
 
-**For** Erasmus and international students in Lleida
-**who** want to discover activities and meet people
-**VibeCheck** is an event discovery app
-**that** helps students explore public events and view event details
-**Unlike** generic event listings, VibeCheck focuses on helping international students find community.
+VibeCheck helps Erasmus and international students in Lleida find activities, plan trips and meet other students. Guests can browse events. Signed-in students can organize activities, join events, manage their comments and report inappropriate content. Students decide whether to share their home city on the community map.
 
 ## Getting Started
 
@@ -39,26 +35,41 @@ By default, the backend uses a file-backed H2 database at `data/vibecheck.mv.db`
 
 ### Start the frontend
 
-In the `vibecheck-web` repository:
+Keep the API running. In a second terminal, open `vibecheck-web` and choose the commands for your shell.
+
+**Bash**
 
 ```bash
 npm ci
 npm run dev
 ```
 
-On Windows, the dev script uses POSIX syntax. Install dependencies with `npm.cmd ci` and start Next.js directly from PowerShell.
+**Windows PowerShell** — start Next.js directly because the dev script uses POSIX syntax.
 
 ```powershell
+npm.cmd ci
 npx.cmd next dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If the backend is hosted at another URL, configure `API_BASE_URL` or `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
+Open [http://localhost:3000](http://localhost:3000). For a different API host, set `NEXT_PUBLIC_API_BASE_URL` in `.env.local` before starting or building the frontend. The browser needs the public API URL. Keep database credentials and passwords out of public variables.
+
+To check the production build, stop the dev server and run `npm run lint`, `npm run build` and `npm run start` in that order. In PowerShell, use `npm.cmd` in place of `npm`.
 
 ## Exploring events
+
+On a fresh local database, select **Sport** and **Sport / Hiking**, then choose **Search events**. The results should include **Sunset Hike to La Seu Vella**. Keyword searches match event titles. Clear the keyword before trying a different subcategory.
 
 Browse ten events per page at `/events`. Previous and Next preserve the search and filters. On the detail page, **Show map** loads a Google Maps view of the event address on demand. **Get directions** opens the destination in a new tab. Addresses are supplied by event creators and may be ambiguous.
 
 Sign in and open **My Events** at `/events/mine` to see **Joined** and **Created**. Joined uses the authenticated participant finder from [API PR #21](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/21). The frontend shows ten matches per page, newest IDs first.
+
+### Create and manage an event
+
+1. Sign in, open **New event** and enter a future date, a positive whole number of participants and a non-negative cost with up to two decimal places. Select a subcategory and submit once.
+2. Open **My Events → Created** to check the event. Use a second account to join, comment and check **My Events → Joined**. Authors can edit or delete their own comments.
+3. If subcategories fail to load, choose **Retry loading subcategories**. The form keeps the draft on the current page. Refreshing or leaving the page can discard unsaved changes.
+
+The form blocks repeated submissions while a save is in progress. If a request fails after submission and the outcome is unclear, check **Created** before trying again.
 
 ## Review the community map
 
@@ -83,16 +94,20 @@ npm run test:e2e:ci
 npm run test:e2e:ci -- --tags @part-a
 # check guest and mobile community map behaviour
 npm run test:e2e:ci -- --tags @community-map
+# check lookup recovery, repeated submission, HTTP 401 and numeric validation
+npm run test:e2e:ci -- --tags @event-form-recovery
 ```
 
-Run the E2E tests with both services running. The backend creates its sample events automatically on first local startup. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
+If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
+
+The [Sprint 2 report](docs/sprint-2-review.md) records 75 scenarios at the reviewed revision. The four [event form recovery scenarios](tests/e2e/event-form-recovery.feature) brought the subsequent local run to **79 passing scenarios and 527 passing steps**. That run used isolated ports 13000 and 18080 with the test URLs adjusted in a temporary copy. The commands above use the repository defaults.
 
 ## Deployment
 
-> **Hosted demo:** the online version does not currently work because the API is not running on Fly.io (we do not pay for hosting). To try the app, run `vibecheck-api` and this frontend locally as described above.
+The [hosted frontend](https://vibecheck-web-omega.vercel.app/) needs a reachable API for event listings and account actions. If the hosted API is unavailable, follow [Getting Started](#getting-started) to run both services locally.
 
 - **Web (Vercel):** the `deploy-vercel` job in `.github/workflows/ci-cd.yml` deploys `main` after the build and E2E jobs pass.
-- **API (Fly.io):** `vibecheck-api`, profile `flyio`.
+- **API:** See the [backend deployment instructions](https://github.com/UdL-EPS-SoftArch/vibecheck-api#flyio-and-neon-postgresql) for the Fly.io and PostgreSQL profiles, required secrets and database verification.
 
 Configuration:
 
@@ -103,7 +118,7 @@ Configuration:
 | Fly.io secrets | `DEFAULT_PASSWORD` | Password of the seeded `demo` user. Required by the `flyio` profile. |
 | Fly.io env | `ALLOWED_ORIGINS` | Comma-separated origins allowed by CORS (the Vercel URLs of the web). |
 
-Live URLs: web https://vibecheck-web-omega.vercel.app, API https://vibecheck-api-udl.fly.dev.
+The Fly.io API address is [vibecheck-api-udl.fly.dev](https://vibecheck-api-udl.fly.dev). Check the configured API host when reviewing a deployment.
 
 ## AI-Assisted Spec-Driven Development (SDD)
 

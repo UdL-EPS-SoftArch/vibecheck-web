@@ -26,12 +26,9 @@ function eventErrorMessage(error: unknown): string {
     if (isHalError(error, 404)) return "This event could not be found.";
     if (isHalError(error, 403)) return "You do not have permission to view this event.";
     if (error instanceof HalError) {
-        return error.detail
-            ? `Could not load this event (HTTP ${error.status}): ${error.detail}`
-            : `Could not load this event (HTTP ${error.status}).`;
+        return `Could not load this event (HTTP ${error.status}). Please try again later.`;
     }
-    if (error instanceof Error) return `Could not load this event: ${error.message}`;
-    return "An unexpected error occurred while loading this event.";
+    return "This event is temporarily unavailable. Refresh the page to try again.";
 }
 
 export default function EventDetailPage() {
